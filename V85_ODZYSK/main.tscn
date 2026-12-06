@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://0ve0c0wcca75" path="res://scripts/main.gd" id="1"]
+
+[node name="KoninDrive" type="Node3D" unique_id=93081693]
+script = ExtResource("1")

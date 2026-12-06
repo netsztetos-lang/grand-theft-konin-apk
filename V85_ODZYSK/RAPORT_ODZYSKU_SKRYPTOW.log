@@ -1,0 +1,37 @@
+GDRE Tools v2.7.4
+Debian GNU/Linux 13 (trixie) 13, headless
+Opening file: /workspace/scratch/11f68a9e1861/v85_inspect/KONIN_R10044_V27_GLBFIX_v85.apk
+Loaded 1032 imported files
+Detected Engine Version: 4.7.2.stable
+Detected Bytecode Revision: 4.5.0-stable (ebc36a7)
+Successfully loaded PCK!
+Version: 4.7.2.stable
+Scripts only mode, only extracting scripts
+Verified 8894 files, 4 files skipped (MD5 hash entry was empty)
+Extracted 52 files, no errors detected!
+Saved project config.
+
+
+********************************EXPORT REPORT********************************
+
+Totals:                                 
+Decompiled scripts:                     47
+Scripts not decompiled:                 0
+Imported resources for export session:  47
+Successfully converted:                 47
+Lossy:                                  0
+Rewrote metadata:                       0
+Non-importable conversions:             0
+Not converted:                          0
+Failed conversions:                     0
+-------------
+
+
+
+------------------------------------------------------------------------------------
+
+Use Godot editor version 4.7.2.stable to edit the project.
+
+*******************************************************************************
+
+Recovery finished in 00m00s

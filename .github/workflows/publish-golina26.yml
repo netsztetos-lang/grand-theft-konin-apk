@@ -1,0 +1,29 @@
+name: Publish signed Golina Update 26
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-golina26.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/restore_update26.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - name: Restore exact APK and validate SHA-256
+        run: |
+          python tools/restore_update26.py
+          echo '10d531fee20fdcb940138c327a0feabcd6aa5da820a12dee817585b05a9a2375  KONIN26_GOLINA_BEZ_BLOKADY.apk' | sha256sum -c
+      - name: Publish new release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create UPDATE-26-GOLINA KONIN26_GOLINA_BEZ_BLOKADY.apk --title "Update 26 – Golina bez blokady" --notes "Oryginalny podpis APK zachowany. Odtworzono identyczny plik SHA-256. Test przejazdu na Androidzie pozostaje do wykonania. Instalować jako aktualizację, bez odinstalowywania gry." --target "$GITHUB_SHA"

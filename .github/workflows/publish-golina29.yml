@@ -1,0 +1,29 @@
+name: Publish signed Golina Update 29
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-golina29.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/restore_update29.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - name: Restore exact APK and validate SHA-256
+        run: |
+          python tools/restore_update29.py
+          echo 'd91d9beffd7107cde90ac478b58b4fa60c65d9777ce235b8d64336c19a9238e6  KONIN29_GOLINA_MAPA.apk' | sha256sum -c
+      - name: Publish new release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create UPDATE-29-GOLINA KONIN29_GOLINA_MAPA.apk --title "Update 29 – Golina, mapa i ulice" --notes "Oryginalny podpis APK zachowany. APK 29 rozszerza mapę i limit modeli. Paczkę mapy 29 należy zainstalować osobno na aktywną paczkę 28. Test uruchomienia na Androidzie pozostaje do wykonania. Nie odinstalowywać gry." --target "$GITHUB_SHA"

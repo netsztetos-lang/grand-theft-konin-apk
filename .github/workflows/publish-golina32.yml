@@ -1,0 +1,29 @@
+name: Build Golina Graphics Update 32
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-golina32.yml'
+      - 'tools/update32_signature.json'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - name: Build and verify
+        run: python tools/build_update32.py
+      - name: Publish signed update only
+        if: ${{ hashFiles('tools/update32_signature.json') != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f KONIN32_GOLINA_GRAFIKA.apk
+          gh release create UPDATE-32-GOLINA-GRAFIKA KONIN32_GOLINA_GRAFIKA.apk --title "Update 32 – Golina, materiał gruntu" --notes "Integracja poprawki wizualnej Codexa z APK 31. Zachowane mapy i punkt startu; bez zmian fizyki. Mieszanie materiałów w promieniu 260–420 m od parkingu. Test Android i FPS pozostaje do wykonania. Instalować bez odinstalowywania." --target "$GITHUB_SHA"

@@ -1,0 +1,29 @@
+name: Build Golina Start Update 31
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-golina31.yml'
+      - 'tools/update31_signature.json'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - name: Build and verify
+        run: python tools/build_update31.py
+      - name: Publish signed update only
+        if: ${{ hashFiles('tools/update31_signature.json') != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f KONIN31_START_GOLINA.apk
+          gh release create UPDATE-31-START-GOLINA KONIN31_START_GOLINA.apk --title "Update 31 – Start na parkingu w Golinie" --notes "Wymaga aktywnej mapy 29 lub 30; zachowane wcześniejsze dane i podpis. Gdy brak nawierzchni w Golinie, start awaryjny w Koninie. Test Android pozostaje do wykonania." --target "$GITHUB_SHA"

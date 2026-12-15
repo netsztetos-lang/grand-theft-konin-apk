@@ -1,0 +1,34 @@
+name: Package Codex Golina 29 recovery
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/package-codex-golina29.yml'
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            CODEX_GOLINA29
+            V85_ODZYSK
+      - name: Assemble recovery kit
+        run: |
+          set -euo pipefail
+          mkdir -p kit
+          cp CODEX_GOLINA29/* kit/
+          cp -a V85_ODZYSK kit/
+          python3 -m py_compile kit/prepare_recovery.py
+          rm -rf kit/__pycache__
+          (cd kit && zip -qr ../KONIN29_CODEX_ODZYSK.zip .)
+          unzip -tq KONIN29_CODEX_ODZYSK.zip
+          sha256sum KONIN29_CODEX_ODZYSK.zip > SHA256SUMS.txt
+      - name: Publish source recovery kit (no APK signing key)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create CODEX-GOLINA29-SOURCE KONIN29_CODEX_ODZYSK.zip SHA256SUMS.txt --title "Codex – Golina 29, odzysk źródeł i parking" --notes "Paczka zawiera odzyskane źródła V85, skrypt odtwarzający dokładny eksport APK 29, współrzędne parkingu i instrukcję. Pełny ZIP mapy 29 dostarczany oddzielnie. Nie jest to oryginalny kompletny projekt edytora wersji 29." --target "$GITHUB_SHA" --latest=false

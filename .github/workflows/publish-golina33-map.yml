@@ -1,0 +1,32 @@
+name: Publish Golina Map Update 33
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-golina33-map.yml'
+      - 'tools/build_map33.py'
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/build_map33.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          ref: codex/golina-modele-referencje
+          path: codex-models
+          sparse-checkout: CODEX_GOLINA29/MODELE_REFERENCYJNE
+      - name: Build exact-source GLB overlay and validate ZIP
+        run: |
+          python3 tools/build_map33.py codex-models/CODEX_GOLINA29/MODELE_REFERENCYJNE
+          unzip -t KONIN33_MODELE_NA30.zip
+      - name: Publish map only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create UPDATE-33-GOLINA-MAPA KONIN33_MODELE_NA30.zip --title "Update 33 – Golina, modele Codexa (ZIP)" --notes "Wymaga APK 32 i aktywnej mapy 30. Trzy elewacje na istniejących budynkach, trzy drzewa, cztery niskie krzewy i trzy latarnie. Wykorzystano 6 modeli źródłowych Codexa. Lokalizacje i wygląd przybliżone, nie zweryfikowane wizualnie na Androidzie. Znak Konin i wyspa pozostają do potwierdzenia położenia. Brak zmian APK, startu, fizyki i wcześniejszej geometrii." --target "$GITHUB_SHA" --latest=false
